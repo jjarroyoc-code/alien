@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Alien Clicker</title>
+    <style>
+        body {
+            background: linear-gradient(270deg, #0f0f1a, #1a1a2e, #000022, #110033);
+            background-size: 800% 800%;
+            animation: starfield 30s ease infinite;
+            font-family: 'Comic Sans MS', 'Comic Sans', cursive, sans-serif;
+            color: #00ffcc;
+            margin: 0;
+            padding: 0;
+        }
+
+        @keyframes starfield {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 20px 10px;
+        }
+
+        h1 {
+            font-size: 3em;
+            color: #7efff5;
+            text-shadow: 0 0 15px #00fff7;
+            margin: 0;
+        }
+
+        #counter, #perSecond {
+            font-size: 1.5em;
+            margin: 5px;
+            text-shadow: 0 0 10px #00ffcc, 0 0 20px #00ffcc;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px #00ffcc, 0 0 20px #00ffcc;
+            }
+            to {
+                text-shadow: 0 0 20px #00ffff, 0 0 30px #00ffcc;
+            }
+        }
+
+        .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 20px 40px;
+            gap: 40px;
+        }
+
+        .click-zone {
+            flex: 1;
+            text-align: center;
+        }
+
+        #alien {
+            font-size: 150px;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s;
+            text-shadow: 0 0 10px #00ffcc;
+        }
+
+        #alien:active {
+            transform: scale(0.95);
+        }
+
+        .shop {
+            flex: 1;
+            border-left: 2px dashed #00ffcc;
+            padding-left: 40px;
+        }
+
+        .shop h2 {
+            text-align: left;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+
+        .shop button {
+            display: block;
+            width: 100%;
+            margin-bottom: 15px;
+            padding: 12px;
+            font-size: 1em;
+            background-color: #111144;
+            color: #00ffcc;
+            border: 2px solid #00ffaa;
+            border-radius: 6px;
+            transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
+            box-shadow: 0 0 5px #00ffaa;
+            text-align: left;
+        }
+
+        .shop button:hover {
+            background-color: #222266;
+            transform: scale(1.02);
+            box-shadow: 0 0 15px #00ffaa;
+        }
+
+        #resetGame {
+            background-color: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1.1em;
+            border-radius: 6px;
+            margin-top: 30px;
+            box-shadow: 0 0 10px #ff4d4d;
+        }
+
+        #resetGame:hover {
+            background-color: #cc0000;
+            box-shadow: 0 0 15px #ff4d4d;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>👽 Alien Clicker</h1>
+        <div id="counter">ADN Alienígena: 0</div>
+        <div id="perSecond">ADN por segundo: 0</div>
+    </header>
+
+    <div class="container">
+        <div class="click-zone">
+            <div id="alien">👽</div>
+        </div>
+
+        <div class="shop">
+            <h2>🛸 Laboratorio de Mutaciones</h2>
+            <button id="upgradeClick">+1 ADN por clic (Costo: 50)</button>
+            <button id="upgrade1">1 - Recolector Automático (Costo: 100)</button>
+            <button id="upgrade2">2 - Centrífuga de ADN (Costo: 500)</button>
+            <button id="upgrade3">3 - Analizador de Secuencias (Costo: 1000)</button>
+            <button id="upgrade4">4 - Exploración de Mutaciones (Costo: 2500)</button>
+            <button id="upgrade5">5 - Híbridos Alienígenas (Costo: 5000)</button>
+            <button id="resetGame">🧬 Reiniciar Experimento</button>
+        </div>
+    </div>
+
+    <audio id="clickSound" src="https://freesound.org/data/previews/341/341695_626119-lq.mp3" preload="auto"></audio>
+
+    <script>
+        let dna = parseInt(localStorage.getItem('dna')) || 0;
+        let dnaPerClick = parseInt(localStorage.getItem('dnaPerClick')) || 1;
+        let passiveIncome = parseInt(localStorage.getItem('passiveIncome')) || 0;
+
+        const counter = document.getElementById('counter');
+        const perSecond = document.getElementById('perSecond');
+        const alien = document.getElementById('alien');
+        const sound = document.getElementById('clickSound');
+
+        function updateDisplay() {
+            counter.textContent = `ADN Alienígena: ${dna}`;
+            perSecond.textContent = `ADN por segundo: ${passiveIncome}`;
+            localStorage.setItem('dna', dna);
+            localStorage.setItem('dnaPerClick', dnaPerClick);
+            localStorage.setItem('passiveIncome', passiveIncome);
+        }
+
+        function playSound() {
+            sound.currentTime = 0;
+            sound.play();
+        }
+
+        alien.addEventListener('click', () => {
+            dna += dnaPerClick;
+            playSound();
+            updateDisplay();
+        });
+
+        document.getElementById('upgradeClick').addEventListener('click', () => {
+            if (dna >= 50) {
+                dna -= 50;
+                dnaPerClick += 1;
+                updateDisplay();
+            } else {
+                alert("¡No tienes suficiente ADN!");
+            }
+        });
+
+        const upgrades = [
+            { id: 'upgrade1', cost: 100, gain: 1 },
+            { id: 'upgrade2', cost: 500, gain: 5 },
+            { id: 'upgrade3', cost: 1000, gain: 10 },
+            { id: 'upgrade4', cost: 2500, gain: 25 },
+            { id: 'upgrade5', cost: 5000, gain: 50 }
+        ];
+
+        upgrades.forEach(upg => {
+            document.getElementById(upg.id).addEventListener('click', () => {
+                if (dna >= upg.cost) {
+                    dna -= upg.cost;
+                    passiveIncome += upg.gain;
+                    updateDisplay();
+                } else {
+                    alert("¡No tienes suficiente ADN para esta mejora!");
+                }
+            });
+        });
+
+        setInterval(() => {
+            dna += passiveIncome;
+            updateDisplay();
+        }, 1000);
+
+        document.getElementById('resetGame').addEventListener('click', () => {
+            const confirmReset = confirm("🧬 Esto reiniciará tu progreso alienígena. ¿Confirmas?");
+            if (confirmReset) {
+                dna = 0;
+                dnaPerClick = 1;
+                passiveIncome = 0;
+                updateDisplay();
+                alert("Tu experimento fue reiniciado.");
+            }
+        });
+
+        updateDisplay();
+    </script>
+</body>
+</html>
